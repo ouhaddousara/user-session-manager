@@ -45,6 +45,77 @@ A secure, full-stack web application for managing user sessions built with **Fla
 
 ---
 
+## Architecture
+
+### Global architecture
+
+```mermaid
+graph TD
+    subgraph Client["🌐 Client Layer (Browser)"]
+        A[HTML / Bootstrap UI]
+    end
+
+    subgraph Flask["⚙️ Flask Application Layer"]
+        B[app.py]
+        C[routes/auth.py\nRegister · Login · Logout]
+        D[routes/sessions.py\nCreate · Close · History]
+        E[routes/admin.py\nUsers · Sessions panel]
+        F[config.py — get_db]
+    end
+
+    subgraph MongoDB["🍃 MongoDB Atlas — session_manager"]
+        G[(utilisateurs\nnom · email · hash · role)]
+        H[(sessions\nuser_id · timestamps · IP)]
+    end
+
+    A -->|HTTP Request| B
+    B --> C & D & E
+    C & D & E --> F
+    F -->|pymongo| G
+    F -->|pymongo| H
+    G & H -->|JSON documents| F
+    B -->|HTTP Response| A
+```
+
+---
+
+### Authentication flow
+
+```mermaid
+sequenceDiagram
+    actor User as 👤 User
+    participant Flask as ⚙️ Flask (auth.py)
+    participant DB as 🍃 MongoDB Atlas
+
+    Note over User,DB: Register
+    User->>Flask: POST /register (nom, email, password)
+    Flask->>Flask: Validate + bcrypt.hash(password)
+    Flask->>DB: insert_one() → utilisateurs
+    Flask-->>User: redirect → /login
+
+    Note over User,DB: Login
+    User->>Flask: POST /login (email, password)
+    Flask->>DB: find_one(email) → utilisateurs
+    DB-->>Flask: user document
+    Flask->>Flask: bcrypt.checkpw() ✓
+    Flask->>Flask: session["user_id"] = id
+    Flask->>DB: insert_one() → sessions (date_connexion, IP)
+    Flask-->>User: redirect → /dashboard
+
+    Note over User,DB: Protected route
+    User->>Flask: GET /dashboard
+    Flask->>Flask: @login_required → check session cookie
+    Flask-->>User: 200 OK / 302 → /login
+
+    Note over User,DB: Logout
+    User->>Flask: GET /logout
+    Flask->>Flask: session.clear()
+    Flask->>DB: update_one() → sessions (date_deconnexion, durée)
+    Flask-->>User: redirect → /login
+```
+
+---
+
 ## Project Structure
 
 ```
@@ -222,7 +293,7 @@ db.sessions.find({ "utilisateur_id": user_id }).sort("date_connexion", -1)
 | **Salma Ait Sioui** | P4 — Frontend | HTML templates, Bootstrap UI, flash messages |
 | **Alaa Korchi** | P5 — Admin & QA | Admin panel, testing, final report |
 
---- 
+---
 
 ## Contributing (Team Workflow)
 
