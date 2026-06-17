@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Administration — Session Manager{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h2 class="fw-bold mb-4"><span class="text-warning">⚙️</span> Panel d'Administration</h2>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Utilisateurs -->
+    <div class="col-lg-5">
+        <div class="glass-card h-100">
+            <h4 class="fw-bold mb-4">Utilisateurs inscrits</h4>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle table-sm">
+                    <thead>
+                        <tr>
+                            <th>Nom complet</th>
+                            <th>Email</th>
+                            <th>Rôle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u.prenom }} {{ u.nom }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                {% if u.role == 'admin' %}
+                                    <span class="badge bg-warning text-dark">{{ u.role }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ u.role }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sessions Globales -->
+    <div class="col-lg-7">
+        <div class="glass-card h-100">
+            <h4 class="fw-bold mb-4">Toutes les sessions</h4>
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                <table class="table table-custom align-middle table-sm">
+                    <thead>
+                        <tr>
+                            <th>Utilisateur</th>
+                            <th>Date connexion</th>
+                            <th>IP</th>
+                            <th>Durée</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in sessions %}
+                        <tr>
+                            <td>{{ user_map.get(s.utilisateur_id|string, 'Inconnu') }}</td>
+                            <td>{{ s.date_connexion.strftime('%Y-%m-%d %H:%M') if s.date_connexion else '-' }}</td>
+                            <td><code class="text-secondary">{{ s.adresse_ip }}</code></td>
+                            <td>
+                                {% if 'duree_secondes' in s %}
+                                    {{ s.duree_secondes }}s
+                                {% else %}
+                                    <span class="badge bg-success">Actif</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

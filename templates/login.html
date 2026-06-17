@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion — Session Manager{% endblock %}
+
+{% block content %}
+<div class="row flex-grow-1 align-items-center justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="glass-card">
+            <h3 class="text-center mb-4 fw-bold">Bon retour !</h3>
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Email</label>
+                    <input type="email" name="email" class="form-control form-control-custom" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-secondary small">Mot de passe</label>
+                    <input type="password" name="password" class="form-control form-control-custom" required>
+                </div>
+                <button type="submit" class="btn btn-primary-custom w-100 py-2">Se connecter</button>
+            </form>
+            <p class="text-center mt-4 text-secondary small">
+                Pas encore de compte ? <a href="{{ url_for('auth.register') }}" style="color: var(--accent); text-decoration: none;">S'inscrire</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

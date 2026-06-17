@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Session Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-lg-8">
+        <div class="glass-card text-center">
+            <div class="mb-4">
+                <span style="font-size: 4rem;">👋</span>
+            </div>
+            <h2 class="fw-bold mb-3">Bienvenue, {{ session.get('nom') }} !</h2>
+            <p class="text-secondary mb-5">
+                Vous êtes connecté avec succès à votre espace sécurisé.
+            </p>
+            
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-5">
+                    <div class="glass-card h-100 p-4" style="background: rgba(255,255,255,0.02)">
+                        <h5 class="fw-bold text-accent mb-3">Historique</h5>
+                        <p class="small text-secondary mb-4">Consultez vos précédentes sessions et leurs durées.</p>
+                        <a href="{{ url_for('sessions.history') }}" class="btn btn-outline-light btn-sm rounded-pill px-4">Voir l'historique</a>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="glass-card h-100 p-4" style="background: rgba(255,255,255,0.02)">
+                        <h5 class="fw-bold text-danger mb-3">Sécurité</h5>
+                        <p class="small text-secondary mb-4">Fermez votre session active en toute sécurité.</p>
+                        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm rounded-pill px-4">Déconnexion</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

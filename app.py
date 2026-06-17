@@ -3,7 +3,7 @@ app.py — Point d'entrée principal Flask
 Personne 1 : ne pas modifier sauf pour activer les blueprints
 """
 
-from flask import Flask
+from flask import Flask, render_template
 from config import SECRET_KEY, init_db
 
 app = Flask(__name__)
@@ -17,12 +17,16 @@ with app.app_context():
 from routes.auth import auth_bp
 app.register_blueprint(auth_bp)
 
-# from routes.sessions import sessions_bp
-# app.register_blueprint(sessions_bp)
+from routes.sessions import sessions_bp
+app.register_blueprint(sessions_bp)
 
-# from routes.admin import admin_bp
-# app.register_blueprint(admin_bp)
+from routes.admin import admin_bp
+app.register_blueprint(admin_bp)
 
+
+@app.route("/")
+def index():
+    return render_template("index.html")
 
 @app.route("/ping")
 def ping():

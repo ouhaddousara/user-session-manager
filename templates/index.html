@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil — Session Manager{% endblock %}
+
+{% block content %}
+<div class="row flex-grow-1 align-items-center justify-content-center text-center">
+    <div class="col-lg-8">
+        <h1 class="hero-title mb-4">Gérez vos sessions en toute sécurité</h1>
+        <p class="lead text-secondary mb-5">
+            Une application moderne propulsée par Flask et MongoDB. Suivez vos connexions, analysez vos durées de session, et sécurisez votre compte avec un chiffrement avancé.
+        </p>
+        
+        {% if not session.get('user_id') %}
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary-custom btn-lg rounded-pill px-5">Commencer</a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg rounded-pill px-5">Se connecter</a>
+            </div>
+        {% else %}
+            <a href="{{ url_for('auth.dashboard') }}" class="btn btn-primary-custom btn-lg rounded-pill px-5">Accéder à mon Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

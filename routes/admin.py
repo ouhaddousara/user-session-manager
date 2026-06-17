@@ -25,5 +25,8 @@ def admin_required(f):
 @admin_bp.route("/")
 @admin_required
 def dashboard():
-    # TODO — Personne 5
-    return render_template("admin.html", users=[], sessions=[])
+    db = get_db()
+    users = list(db.utilisateurs.find())
+    sessions_list = list(db.sessions.find().sort("date_connexion", -1))
+    user_map = {str(u["_id"]): u.get("email", "Inconnu") for u in users}
+    return render_template("admin.html", users=users, sessions=sessions_list, user_map=user_map)
