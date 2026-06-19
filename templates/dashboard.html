@@ -1,0 +1,429 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord — Session Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        background: var(--header-gradient);
+        border: 1px solid var(--border-subtle);
+        border-radius: 24px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 3px;
+        background: linear-gradient(90deg, var(--accent-orange), var(--accent-purple));
+    }
+
+    .welcome-text {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .welcome-sub {
+        color: var(--text-secondary);
+        margin-top: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .role-badge {
+        background: rgba(79,70,229,0.1);
+        border: 1px solid rgba(79,70,229,0.2);
+        color: var(--accent-orange);
+        padding: 0.4rem 1rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .quick-action {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 1.75rem;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .quick-action::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: var(--accent);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .quick-action:hover {
+        border-color: var(--border-hover);
+        transform: translateY(-4px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        color: inherit;
+    }
+
+    .quick-action:hover::before {
+        opacity: 1;
+    }
+
+    .quick-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: var(--surface-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+        color: var(--accent);
+        transition: all 0.3s;
+    }
+
+    .quick-action:hover .quick-icon {
+        background: var(--surface-hover);
+        transform: scale(1.05);
+    }
+
+    .quick-action h6 {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+        color: var(--text-primary);
+    }
+
+    .quick-action small {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .session-row {
+        transition: background 0.2s;
+    }
+
+    .session-row:hover {
+        background: var(--surface-subtle);
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 0.5rem;
+    }
+
+    .status-active { 
+        background: var(--accent-green); 
+        box-shadow: 0 0 8px rgba(34,197,94,0.4); 
+    }
+
+    .status-closed { 
+        background: var(--text-muted); 
+    }
+
+    .chart-wrapper {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 1.5rem;
+        position: relative;
+    }
+
+    .chart-wrapper::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+        opacity: 0.6;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: var(--text-muted);
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="dashboard-header animate-in">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="welcome-text">
+                    <i class="bi bi-hand-wave me-2" style="color: var(--accent-orange);"></i>Bonjour, {{ session.get('nom', 'Utilisateur') }} !
+                </h1>
+                <p class="welcome-sub mb-0">
+                    <i class="bi bi-calendar3 me-2"></i>{{ now.strftime('%A %d %B %Y') if now else 'Bienvenue sur votre espace' }}
+                    <span class="mx-2" style="color: var(--text-muted);">|</span>
+                    <i class="bi bi-shield-check me-2" style="color: var(--accent-green);"></i>Session active
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <span class="role-badge">
+                    <i class="bi bi-person-badge me-1"></i>{{ session.get('role', 'user')|capitalize }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card purple animate-in delay-1">
+                <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+                <div class="stat-value">{{ total_sessions or 0 }}</div>
+                <div class="stat-label">Sessions totales</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card blue animate-in delay-2">
+                <div class="stat-icon"><i class="bi bi-calendar-check"></i></div>
+                <div class="stat-value">{{ today_sessions or 0 }}</div>
+                <div class="stat-label">Aujourd'hui</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card green animate-in delay-3">
+                <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+                <div class="stat-value">{{ total_duration or '0min' }}</div>
+                <div class="stat-label">Temps total</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card orange animate-in delay-4">
+                <div class="stat-icon"><i class="bi bi-activity"></i></div>
+                <div class="stat-value">{{ avg_duration or '0min' }}</div>
+                <div class="stat-label">Durée moyenne</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Sessions -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-1" style="font-size: 1.25rem;"><i class="bi bi-clock-history me-2" style="color: var(--accent-orange);"></i>Sessions récentes</h4>
+                        <p class="mb-0" style="color: var(--text-secondary); font-size: 0.85rem;">Vos 5 dernières connexions</p>
+                    </div>
+                    <a href="{{ url_for('sessions.history') }}" class="btn btn-sm btn-outline-primary">
+                        Voir tout <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                {% if recent_sessions %}
+                <div class="table-responsive">
+                    <table class="table table-borderless align-middle" style="margin-bottom: 0;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border-subtle);">
+                                <th style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; padding: 1rem 0;">Statut</th>
+                                <th style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; padding: 1rem 0;">Date</th>
+                                <th style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; padding: 1rem 0;">Durée</th>
+                                <th style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; padding: 1rem 0;">IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in recent_sessions[:5] %}
+                            <tr class="session-row">
+                                <td style="padding: 1rem 0;">
+                                    {% if not s.date_deconnexion %}
+                                        <span class="status-dot status-active"></span>
+                                        <span class="badge badge-active" style="font-size: 0.75rem;">Active</span>
+                                    {% else %}
+                                        <span class="status-dot status-closed"></span>
+                                        <span class="badge badge-closed" style="font-size: 0.75rem;">Terminée</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1rem 0;">
+                                    <strong style="font-size: 0.9rem;">{{ s.date_connexion.strftime('%d/%m/%Y') }}</strong>
+                                    <small style="color: var(--text-muted); display: block; font-size: 0.8rem;">{{ s.date_connexion.strftime('%H:%M') }}</small>
+                                </td>
+                                <td style="padding: 1rem 0;">
+                                    {% if s.duree_secondes %}
+                                        {% set hours = s.duree_secondes // 3600 %}
+                                        {% set minutes = (s.duree_secondes % 3600) // 60 %}
+                                        {% set seconds = s.duree_secondes % 60 %}
+                                        <span style="color: var(--accent-orange); font-weight: 600; font-size: 0.9rem;">
+                                            {% if hours > 0 %}{{ hours }}h {% endif %}{{ minutes }}min {{ seconds }}s
+                                        </span>
+                                    {% elif not s.date_deconnexion %}
+                                        <span style="color: var(--accent-green); font-weight: 600; font-size: 0.9rem;">En cours...</span>
+                                    {% else %}
+                                        <span style="color: var(--text-muted);">-</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1rem 0;"><code style="font-size: 0.8rem;">{{ s.adresse_ip or 'N/A' }}</code></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <p>Aucune session enregistrée</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions + Chart -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 mb-4">
+                <h4 class="fw-bold mb-3" style="font-size: 1.1rem;"><i class="bi bi-lightning-charge me-2" style="color: var(--accent-orange);"></i>Actions rapides</h4>
+                <div class="d-grid gap-3">
+                    <a href="{{ url_for('sessions.history') }}" class="quick-action" style="--accent: var(--accent-orange);">
+                        <div class="quick-icon"><i class="bi bi-clock-history"></i></div>
+                        <h6>Historique complet</h6>
+                        <small>Voir toutes vos sessions</small>
+                    </a>
+
+                    {% if session.get('role') == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}" class="quick-action" style="--accent: var(--accent-red);">
+                        <div class="quick-icon"><i class="bi bi-shield-fill"></i></div>
+                        <h6>Panel Admin</h6>
+                        <small>Gérer les utilisateurs</small>
+                    </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('auth.logout') }}" class="quick-action" style="--accent: var(--accent-red);" onclick="return confirm('Voulez-vous vraiment vous déconnecter ?')">
+                        <div class="quick-icon"><i class="bi bi-box-arrow-right"></i></div>
+                        <h6>Déconnexion</h6>
+                        <small>Fermer votre session</small>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Activity Chart -->
+            <div class="chart-wrapper">
+                <h4 class="fw-bold mb-3" style="font-size: 1.1rem;"><i class="bi bi-graph-up me-2" style="color: var(--accent-green);"></i>Activité (7 jours)</h4>
+
+                {% if chart_data and chart_data | sum > 0 %}
+                <div style="position: relative; height: 220px;">
+                    <canvas id="activityChart"></canvas>
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding: 2rem 1rem;">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <p style="font-size: 0.9rem;">Pas assez de données pour afficher un graphique</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if chart_data and chart_data | sum > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    const labels = {{ chart_labels | tojson | safe }};
+    const data = {{ chart_data | tojson | safe }};
+
+    const canvas = document.getElementById('activityChart');
+    if (!canvas) return;
+
+    function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    let chartInstance = null;
+
+    function renderChart() {
+        const textSecondary = cssVar('--text-secondary') || '#888888';
+        const borderSubtle = cssVar('--border-subtle') || 'rgba(0,0,0,0.06)';
+        const cardBg = cssVar('--bg-card') || '#ffffff';
+        const textPrimary = cssVar('--text-primary') || '#0f172a';
+        const indigo = cssVar('--accent-indigo') || '#4f46e5';
+        const emptyBar = cssVar('--surface-hover') || 'rgba(15,23,42,0.06)';
+
+        if (chartInstance) {
+            chartInstance.destroy();
+        }
+
+        chartInstance = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Sessions',
+                    data: data,
+                    backgroundColor: data.map(v => v > 0 ? indigo : emptyBar),
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: cardBg,
+                        titleColor: textPrimary,
+                        bodyColor: textPrimary,
+                        borderColor: borderSubtle,
+                        borderWidth: 1,
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + ' session' + (context.parsed.y > 1 ? 's' : '');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, precision: 0, color: textSecondary },
+                        grid: { color: borderSubtle }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: textSecondary }
+                    }
+                }
+            }
+        });
+    }
+
+    renderChart();
+
+    // Re-render when theme toggles
+    const themeBtn = document.getElementById('themeToggle');
+    if (themeBtn) {
+        themeBtn.addEventListener('click', function() {
+            setTimeout(renderChart, 50);
+        });
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}
