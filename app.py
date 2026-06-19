@@ -5,6 +5,7 @@ Personne 1 : ne pas modifier sauf pour activer les blueprints
 
 from flask import Flask, render_template
 from config import SECRET_KEY, init_db
+from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY

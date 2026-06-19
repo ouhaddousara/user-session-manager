@@ -14,13 +14,37 @@ sessions_bp = Blueprint("sessions", __name__)
 
 
 # ── Page historique ──────────────────────────────────────────────────
+
 @sessions_bp.route("/history")
 @login_required
 def history():
-    sessions = get_historique(session["user_id"])
-    return render_template("history.html", sessions=sessions)
-
-
+    db = get_db()
+    user_id = session["user_id"]
+    sessions = list(db.sessions.find({"utilisateur_id": ObjectId(user_id)}).sort("date_connexion", -1))
+    
+    active_count = len([s for s in sessions if not s.get("date_deconnexion")])
+    
+    # ── CORRECTION DU CALCUL DU TEMPS TOTAL ──
+    total_sec = 0
+    for s in sessions:
+        if s.get("duree_secondes"):
+            total_sec += s["duree_secondes"]
+        elif not s.get("date_deconnexion"):
+            # Session active : calcul temps réel
+            duree = (datetime.now() - s["date_connexion"]).total_seconds()
+            total_sec += int(duree)
+    
+    def format_total(seconds):
+        hours = seconds // 3600
+        mins = (seconds % 3600) // 60
+        if hours > 0: return f"{hours}h {mins}min"
+        return f"{mins}min"
+    
+    return render_template("history.html",
+        sessions=sessions,
+        active_count=active_count,
+        total_time=format_total(total_sec)
+    )
 # ── Fonctions utilitaires (appelées depuis auth.py) ──────────────────
 
 def creer_session(utilisateur_id, adresse_ip):

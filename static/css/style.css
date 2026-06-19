@@ -1,108 +1,401 @@
+/* ============================================================
+   Session Manager — style.css
+   Thème : Dark Glassmorphism Premium
+   ============================================================ */
+
+/* ── Variables ─────────────────────────────────────────────── */
 :root {
-    --bg-color: #0f172a;
-    --text-primary: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --accent: #3b82f6;
-    --accent-hover: #2563eb;
-    --surface: rgba(30, 41, 59, 0.7);
-    --border: rgba(255, 255, 255, 0.1);
+    --bg-color:       #0a0f1e;
+    --bg-2:           #0d1528;
+    --text-primary:   #f1f5f9;
+    --text-secondary: #94a3b8;
+    --accent:         #3b82f6;
+    --accent-hover:   #2563eb;
+    --accent-glow:    rgba(59, 130, 246, 0.3);
+    --accent-2:       #818cf8;
+    --success:        #22c55e;
+    --danger:         #ef4444;
+    --warning:        #f59e0b;
+    --surface:        rgba(255, 255, 255, 0.04);
+    --surface-hover:  rgba(255, 255, 255, 0.07);
+    --border:         rgba(255, 255, 255, 0.08);
+    --border-accent:  rgba(59, 130, 246, 0.4);
+    --radius:         14px;
+    --radius-sm:      8px;
+    --shadow:         0 8px 32px rgba(0, 0, 0, 0.4);
+    --transition:     0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Reset & Base ──────────────────────────────────────────── */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
     background-color: var(--bg-color);
+    background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59, 130, 246, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 110%, rgba(129, 140, 248, 0.08), transparent);
+    background-attachment: fixed;
     color: var(--text-primary);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    -webkit-font-smoothing: antialiased;
 }
 
+/* ── Scrollbar personnalisée ───────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-color);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.4);
+    border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* ── Sélection de texte ────────────────────────────────────── */
+::selection {
+    background: rgba(59, 130, 246, 0.3);
+    color: var(--text-primary);
+}
+
+/* ── Navbar ────────────────────────────────────────────────── */
+.navbar-custom {
+    background: rgba(10, 15, 30, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0;
+    transition: background var(--transition);
+}
+
+.navbar-custom .navbar-brand {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: opacity var(--transition);
+}
+.navbar-custom .navbar-brand:hover {
+    opacity: 0.85;
+}
+
+.navbar-custom .nav-link {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-sm);
+    transition: color var(--transition), background var(--transition);
+}
+.navbar-custom .nav-link:hover {
+    color: var(--text-primary);
+    background: var(--surface-hover);
+}
+
+/* ── Glass Card ────────────────────────────────────────────── */
 .glass-card {
     background: var(--surface);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: var(--radius);
     padding: 2rem;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.4s ease both;
 }
 
-.glass-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+/* Variante statique — formulaires login/register ne bougent pas */
+.glass-card.static,
+.glass-card:has(form) {
+    transition: box-shadow var(--transition), border-color var(--transition);
+}
+.glass-card:has(form):hover {
+    transform: none;
+    border-color: var(--border-accent);
+    box-shadow: 0 0 0 1px var(--border-accent), var(--shadow);
 }
 
-.navbar-custom {
-    background: rgba(15, 23, 42, 0.8);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
+/* Cards normales avec hover lift */
+.glass-card:not(:has(form)) {
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+.glass-card:not(:has(form)):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+    border-color: rgba(255, 255, 255, 0.14);
 }
 
-.navbar-custom .navbar-brand, .navbar-custom .nav-link {
-    color: var(--text-primary);
-    transition: color 0.3s ease;
+/* ── Animations ────────────────────────────────────────────── */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.navbar-custom .nav-link:hover {
-    color: var(--accent);
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
 
+@keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+/* Délais en cascade pour les cartes multiples */
+.glass-card:nth-child(1) { animation-delay: 0s; }
+.glass-card:nth-child(2) { animation-delay: 0.08s; }
+.glass-card:nth-child(3) { animation-delay: 0.16s; }
+
+/* ── Boutons ───────────────────────────────────────────────── */
 .btn-primary-custom {
-    background-color: var(--accent);
+    background: linear-gradient(135deg, var(--accent), #6366f1);
     border: none;
-    border-radius: 8px;
-    padding: 0.5rem 1.5rem;
-    font-weight: 500;
-    transition: all 0.3s ease;
-    color: white;
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    letter-spacing: 0.01em;
+    color: #fff;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+.btn-primary-custom::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.12);
+    opacity: 0;
+    transition: opacity var(--transition);
+}
+.btn-primary-custom:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px var(--accent-glow);
+}
+.btn-primary-custom:hover::after {
+    opacity: 1;
+}
+.btn-primary-custom:active {
+    transform: translateY(0);
 }
 
-.btn-primary-custom:hover {
-    background-color: var(--accent-hover);
-    transform: scale(1.05);
-    color: white;
+/* ── Formulaires ───────────────────────────────────────────── */
+.form-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 0.4rem;
 }
 
 .form-control-custom {
-    background-color: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--border);
     color: var(--text-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+    transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
 }
-
+.form-control-custom::placeholder {
+    color: rgba(148, 163, 184, 0.5);
+}
 .form-control-custom:focus {
-    background-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
     border-color: var(--accent);
     color: var(--text-primary);
-    box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+    outline: none;
+}
+.form-control-custom:hover:not(:focus) {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.07);
 }
 
+/* ── Tableaux ──────────────────────────────────────────────── */
 .table-custom {
     color: var(--text-primary);
+    font-size: 0.875rem;
+    border-collapse: separate;
+    border-spacing: 0;
 }
-
-.table-custom th {
+.table-custom thead tr th {
     border-bottom: 1px solid var(--border);
     color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
 }
-
-.table-custom td {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+.table-custom tbody td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
 }
-
+.table-custom tbody tr:last-child td {
+    border-bottom: none;
+}
 .table-custom tbody tr {
-    transition: background-color 0.2s ease;
+    transition: background var(--transition);
+}
+.table-custom tbody tr:hover td {
+    background: var(--surface-hover);
+}
+.table-custom code {
+    background: rgba(255,255,255,0.06);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: var(--accent-2);
 }
 
-.table-custom tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+/* ── Badges ────────────────────────────────────────────────── */
+.badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 0.3em 0.7em;
 }
 
+/* ── Alertes / Messages Flash ──────────────────────────────── */
+.alert {
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    animation: fadeIn 0.3s ease;
+}
+.alert-success {
+    background: rgba(34, 197, 94, 0.12);
+    color: #86efac;
+    border-left: 3px solid var(--success);
+}
+.alert-danger {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border-left: 3px solid var(--danger);
+}
+.alert-warning {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fcd34d;
+    border-left: 3px solid var(--warning);
+}
+.alert-info {
+    background: rgba(59, 130, 246, 0.12);
+    color: #93c5fd;
+    border-left: 3px solid var(--accent);
+}
+
+/* ── Hero (page d'accueil) ─────────────────────────────────── */
 .hero-title {
-    font-size: 3.5rem;
+    font-size: clamp(2.5rem, 5vw, 4rem);
     font-weight: 800;
-    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f0abfc 100%);
+    background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+    filter: drop-shadow(0 0 40px rgba(96, 165, 250, 0.25));
+}
+
+/* ── Utilitaires ───────────────────────────────────────────── */
+.text-accent {
+    color: var(--accent);
+}
+.text-accent-2 {
+    color: var(--accent-2);
+}
+
+/* Divider discret */
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+}
+
+/* Stat pill */
+.stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.stat-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 6px var(--success);
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+}
+
+/* ── Footer ────────────────────────────────────────────────── */
+footer {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border) !important;
+    margin-top: auto;
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .glass-card {
+        padding: 1.5rem;
+        border-radius: 12px;
+    }
+    .hero-title {
+        font-size: 2.2rem;
+    }
+    .table-custom {
+        font-size: 0.8rem;
+    }
+    .table-custom thead tr th,
+    .table-custom tbody td {
+        padding: 0.6rem 0.6rem;
+    }
+}
+
+/* ── Accessibilité : réduction de mouvement ────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }

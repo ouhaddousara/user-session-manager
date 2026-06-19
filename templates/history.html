@@ -2,58 +2,320 @@
 
 {% block title %}Historique — Session Manager{% endblock %}
 
+{% block extra_css %}
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+<style>
+    .page-header {
+        background: var(--header-gradient);
+        border: 1px solid var(--border-subtle);
+        border-radius: 24px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 3px;
+        background: linear-gradient(90deg, var(--accent-orange), var(--accent-purple));
+    }
+
+    .filter-bar {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-btn {
+        appearance: none;
+        -webkit-appearance: none;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        padding: 0.5rem 1.25rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        font-family: 'Inter', sans-serif;
+        line-height: 1.4;
+        transition: all 0.2s;
+        cursor: pointer;
+        box-shadow: none;
+    }
+
+    .filter-btn:focus, .filter-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+        background: rgba(79,70,229,0.1);
+        border-color: rgba(79,70,229,0.3);
+        color: var(--accent-orange);
+    }
+
+    .filter-btn.active {
+        background: linear-gradient(135deg, var(--accent-indigo), var(--accent-blue));
+        border-color: transparent;
+        color: #fff !important;
+        box-shadow: 0 2px 8px rgba(79,70,229,0.25);
+    }
+
+    .duration-pill {
+        background: linear-gradient(135deg, rgba(79,70,229,0.15), rgba(99,102,241,0.15));
+        color: var(--accent-orange);
+        padding: 0.4rem 1rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        border: 1px solid rgba(79,70,229,0.2);
+    }
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        color: var(--text-secondary) !important;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        background: var(--bg-input);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        color: var(--text-primary);
+        padding: 0.5rem 1rem;
+        margin-left: 0.5rem;
+    }
+
+    .dataTables_wrapper .dataTables_filter input:focus {
+        border-color: var(--accent-orange);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        background: var(--bg-card) !important;
+        border: 1px solid var(--border-subtle) !important;
+        color: var(--text-secondary) !important;
+        border-radius: 10px !important;
+        padding: 0.4rem 0.8rem !important;
+        margin: 0 0.15rem;
+        transition: all 0.2s;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+        background: rgba(79,70,229,0.1) !important;
+        border-color: rgba(79,70,229,0.3) !important;
+        color: var(--accent-orange) !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background: linear-gradient(135deg, var(--accent-orange), var(--accent-purple)) !important;
+        color: white !important;
+        border: none !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+        opacity: 0.3;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--text-muted);
+    }
+
+    .empty-state h4 {
+        color: var(--text-secondary);
+        margin-top: 1.5rem;
+        font-weight: 600;
+    }
+
+    .empty-state p {
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+    }
+
+    .dataTables_length select {
+        background: var(--bg-card) !important;
+        border: 1px solid var(--border-subtle) !important;
+        color: var(--text-primary) !important;
+        border-radius: 10px !important;
+        padding: 0.25rem 0.5rem !important;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center mt-4">
-    <div class="col-lg-10">
-        <div class="glass-card">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="fw-bold mb-0">Historique des connexions</h3>
-                <span class="badge bg-primary rounded-pill px-3">{{ sessions|length }} sessions</span>
+<div class="container py-4">
+    <!-- Header -->
+    <div class="page-header animate-in">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-2" style="font-size: 1.75rem; letter-spacing: -0.02em;">
+                    <i class="bi bi-clock-history me-2" style="color: var(--accent-orange);"></i>Historique des sessions
+                </h2>
+                <p class="mb-0" style="color: var(--text-secondary); font-size: 0.95rem;">Consultez l'ensemble de vos connexions et leur durée</p>
             </div>
-            
-            <div class="table-responsive">
-                <table class="table table-custom align-middle">
-                    <thead>
-                        <tr>
-                            <th scope="col">Date de connexion</th>
-                            <th scope="col">Date de déconnexion</th>
-                            <th scope="col">Adresse IP</th>
-                            <th scope="col">Durée</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for s in sessions %}
-                        <tr>
-                            <td>{{ s.date_connexion.strftime('%Y-%m-%d %H:%M:%S') if s.date_connexion else 'N/A' }}</td>
-                            <td>
-                                {% if s.date_deconnexion %}
-                                    {{ s.date_deconnexion.strftime('%Y-%m-%d %H:%M:%S') }}
-                                {% else %}
-                                    <span class="badge bg-success rounded-pill">En cours</span>
-                                {% endif %}
-                            </td>
-                            <td><code class="text-secondary">{{ s.adresse_ip }}</code></td>
-                            <td>
-                                {% if 'duree_secondes' in s %}
-                                    {% if s.duree_secondes < 60 %}
-                                        {{ s.duree_secondes }} sec
-                                    {% else %}
-                                        {{ s.duree_secondes // 60 }} min {{ s.duree_secondes % 60 }} sec
-                                    {% endif %}
-                                {% else %}
-                                    -
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="4" class="text-center text-secondary py-4">Aucun historique trouvé.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{{ url_for('auth.dashboard') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left me-2"></i>Retour au dashboard
+                </a>
             </div>
         </div>
     </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card purple animate-in delay-1">
+                <div class="stat-icon"><i class="bi bi-calendar-check"></i></div>
+                <div class="stat-value">{{ sessions|length }}</div>
+                <div class="stat-label">Sessions totales</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card green animate-in delay-2">
+                <div class="stat-icon"><i class="bi bi-lightning-charge"></i></div>
+                <div class="stat-value">{{ active_count or 0 }}</div>
+                <div class="stat-label">Sessions actives</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card blue animate-in delay-3">
+                <div class="stat-icon"><i class="bi bi-hourglass-top"></i></div>
+                <div class="stat-value">{{ total_time or '0h 0min' }}</div>
+                <div class="stat-label">Temps total</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sessions Table -->
+    <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h4 class="fw-bold mb-1" style="font-size: 1.25rem;">Liste détaillée</h4>
+                <p class="mb-0" style="color: var(--text-secondary); font-size: 0.85rem;">Toutes vos sessions chronologiques</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="filter-btn active" onclick="filterStatus('all')">Tout</button>
+                <button class="filter-btn" onclick="filterStatus('active')">Actives</button>
+                <button class="filter-btn" onclick="filterStatus('closed')">Terminées</button>
+            </div>
+        </div>
+
+        {% if sessions %}
+        <div class="table-responsive">
+            <table class="table align-middle" id="sessionsTable" style="margin-bottom: 0;">
+                <thead>
+                    <tr>
+                        <th style="width: 50px; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; border-bottom: 1px solid var(--border-subtle); padding: 1rem 0;">#</th>
+                        <th style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; border-bottom: 1px solid var(--border-subtle); padding: 1rem 0;">Statut</th>
+                        <th style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; border-bottom: 1px solid var(--border-subtle); padding: 1rem 0;">Connexion</th>
+                        <th style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; border-bottom: 1px solid var(--border-subtle); padding: 1rem 0;">Déconnexion</th>
+                        <th style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; border-bottom: 1px solid var(--border-subtle); padding: 1rem 0;">Durée</th>
+                        <th style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; border-bottom: 1px solid var(--border-subtle); padding: 1rem 0;">IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sessions %}
+                    <tr class="session-row" style="border-bottom: 1px solid var(--border-subtle);">
+                        <td style="padding: 1.25rem 0;"><span style="color: var(--text-muted); font-weight: 600;">{{ loop.index }}</span></td>
+                        <td style="padding: 1.25rem 0;">
+                            {% if not s.date_deconnexion %}
+                                <span class="badge badge-active" style="font-size: 0.8rem; padding: 0.5rem 1rem;">
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.4rem;"></i>Active
+                                </span>
+                            {% else %}
+                                <span class="badge badge-closed" style="font-size: 0.8rem; padding: 0.5rem 1rem;">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Terminée
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.25rem 0;">
+                            <strong style="font-size: 0.9rem;">{{ s.date_connexion.strftime('%d/%m/%Y') }}</strong>
+                            <small style="color: var(--text-muted); display: block; font-size: 0.8rem;">{{ s.date_connexion.strftime('%H:%M:%S') }}</small>
+                        </td>
+                        <td style="padding: 1.25rem 0;">
+                            {% if s.date_deconnexion %}
+                                <strong style="font-size: 0.9rem;">{{ s.date_deconnexion.strftime('%d/%m/%Y') }}</strong>
+                                <small style="color: var(--text-muted); display: block; font-size: 0.8rem;">{{ s.date_deconnexion.strftime('%H:%M:%S') }}</small>
+                            {% else %}
+                                <span style="color: var(--accent-green); font-weight: 600; font-size: 0.9rem;">—</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.25rem 0;">
+                            {% if s.duree_secondes %}
+                                <span class="duration-pill">
+                                    {% set hours = s.duree_secondes // 3600 %}
+                                    {% set minutes = (s.duree_secondes % 3600) // 60 %}
+                                    {% set seconds = s.duree_secondes % 60 %}
+                                    {% if hours > 0 %}{{ hours }}h {% endif %}{{ minutes }}min {{ seconds }}s
+                                </span>
+                            {% elif not s.date_deconnexion %}
+                                <span class="badge badge-active" style="font-size: 0.8rem;">En cours</span>
+                            {% else %}
+                                <span style="color: var(--text-muted);">—</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.25rem 0;"><code style="font-size: 0.8rem;">{{ s.adresse_ip or 'N/A' }}</code></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h4>Aucune session trouvée</h4>
+            <p>Vos sessions apparaîtront ici après votre première connexion</p>
+        </div>
+        {% endif %}
+    </div>
 </div>
+
+<!-- DataTables JS -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    if ($('#sessionsTable').length) {
+        var table = $('#sessionsTable').DataTable({
+            language: {
+                url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json'
+            },
+            order: [[2, 'desc']],
+            pageLength: 10,
+            responsive: true
+        });
+
+        window.filterStatus = function(status) {
+            $('.filter-btn').removeClass('active');
+            event.target.classList.add('active');
+
+            if (status === 'all') {
+                table.search('').draw();
+            } else if (status === 'active') {
+                table.search('Active').draw();
+            } else if (status === 'closed') {
+                table.search('Terminée').draw();
+            }
+        };
+    }
+});
+</script>
 {% endblock %}

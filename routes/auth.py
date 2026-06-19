@@ -8,7 +8,9 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from functools import wraps
 from config import get_db
 import bcrypt
-from datetime import datetime
+from datetime import datetime as dt
+from bson.objectid import ObjectId
+from datetime import timedelta 
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -50,7 +52,7 @@ def register():
             "prenom": prenom,
             "email": email,
             "mot_de_passe_hache": hashed_pw.decode('utf-8'),
-            "date_inscription": datetime.now(),
+            "date_inscription": dt.now(),
             # Contrôle d'accès : tout nouvel utilisateur reçoit le rôle "user" par défaut.
             # Pour promouvoir un compte au rôle "admin" (et débloquer /admin),
             # utilisez le script promote_admin.py à la racine du projet,
@@ -112,4 +114,61 @@ def logout():
 @auth_bp.route("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html")
+    db = get_db()
+    user_id = session["user_id"]
+    
+    all_sessions = list(db.sessions.find({"utilisateur_id": ObjectId(user_id)}))
+    total_sessions = len(all_sessions)
+    
+    # ← ICI : dt au lieu de datetime
+    today = dt.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    today_sessions = len([s for s in all_sessions if s["date_connexion"] >= today])
+    
+    total_sec = 0
+    for s in all_sessions:
+        if s.get("duree_secondes"):
+            total_sec += s["duree_secondes"]
+        elif not s.get("date_deconnexion"):
+            # ← ICI aussi : dt au lieu de datetime
+            duree = (dt.now() - s["date_connexion"]).total_seconds()
+            total_sec += int(duree)
+    
+    finished_sessions = [s for s in all_sessions if s.get("duree_secondes")]
+    avg_sec = sum(s["duree_secondes"] for s in finished_sessions) // len(finished_sessions) if finished_sessions else 0
+    
+    def format_duration(seconds):
+        if seconds == 0: return "0min"
+        hours = seconds // 3600
+        mins = (seconds % 3600) // 60
+        if hours > 0: return f"{hours}h {mins}min"
+        return f"{mins}min"
+    
+    recent = list(db.sessions.find({"utilisateur_id": ObjectId(user_id)})
+                  .sort("date_connexion", -1).limit(5))
+    
+
+    jours = []
+    counts = []
+    for i in range(6, -1, -1):  # de J-6 à aujourd'hui
+        jour = dt.now() - timedelta(days=i)
+        debut_jour = jour.replace(hour=0, minute=0, second=0, microsecond=0)
+        fin_jour = jour.replace(hour=23, minute=59, second=59, microsecond=999999)
+        
+        # Compte les sessions de ce jour
+        nb = len([s for s in all_sessions 
+                  if debut_jour <= s["date_connexion"] <= fin_jour])
+        
+        jours.append(jour.strftime("%a"))  # Lun, Mar, Mer...
+        counts.append(nb)
+    
+    # ← ET ici : dt.now() au lieu de datetime.now()
+    return render_template("dashboard.html",
+        now=dt.now(),
+        total_sessions=total_sessions,
+        today_sessions=today_sessions,
+        total_duration=format_duration(total_sec),
+        avg_duration=format_duration(avg_sec),
+        recent_sessions=recent,
+         chart_labels=jours,     
+        chart_data=counts 
+    ) 

@@ -2,22 +2,334 @@
 
 {% block title %}Accueil — Session Manager{% endblock %}
 
+{% block extra_css %}
+<style>
+    .hero-section {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(79,70,229,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+        top: -200px;
+        right: -200px;
+        animation: float 8s ease-in-out infinite;
+    }
+
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%);
+        border-radius: 50%;
+        bottom: -100px;
+        left: -100px;
+        animation: float 10s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-30px) rotate(5deg); }
+    }
+
+    .hero-title {
+        font-size: 4rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.15rem;
+        color: var(--text-secondary);
+        margin-bottom: 2.5rem;
+        max-width: 480px;
+        line-height: 1.7;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(79,70,229,0.1);
+        border: 1px solid rgba(79,70,229,0.2);
+        color: var(--accent-orange);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 2rem;
+    }
+
+    .feature-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 24px;
+        padding: 2.5rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: var(--accent);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+        border-color: var(--border-hover);
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .feature-card:hover::before {
+        opacity: 1;
+    }
+
+    .feature-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        background: var(--surface-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        font-size: 1.75rem;
+        color: var(--accent);
+    }
+
+    .feature-card.orange { --accent: var(--accent-orange); }
+    .feature-card.purple { --accent: var(--accent-purple); }
+    .feature-card.green { --accent: var(--accent-green); }
+
+    .feature-card h4 {
+        font-weight: 700;
+        font-size: 1.25rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+    }
+
+    .feature-card p {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .tech-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.25rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        margin: 0.35rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        transition: all 0.2s;
+    }
+
+    .tech-badge:hover {
+        border-color: var(--border-hover);
+        color: var(--text-primary);
+    }
+
+    .cta-section {
+        background: linear-gradient(135deg, rgba(79,70,229,0.1) 0%, rgba(99,102,241,0.1) 100%);
+        border: 1px solid var(--border-subtle);
+        border-radius: 32px;
+        padding: 5rem 3rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(79,70,229,0.05) 0%, transparent 50%);
+    }
+
+    .mockup-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 24px;
+        padding: 2rem;
+        position: relative;
+        transform: rotate(-3deg);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+
+    .mockup-header {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .mockup-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .mockup-row {
+        background: var(--surface-subtle);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .mockup-row:last-child {
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="row flex-grow-1 align-items-center justify-content-center text-center">
-    <div class="col-lg-8">
-        <h1 class="hero-title mb-4">Gérez vos sessions en toute sécurité</h1>
-        <p class="lead text-secondary mb-5">
-            Une application moderne propulsée par Flask et MongoDB. Suivez vos connexions, analysez vos durées de session, et sécurisez votre compte avec un chiffrement avancé.
-        </p>
-        
-        {% if not session.get('user_id') %}
-            <div class="d-flex justify-content-center gap-3">
-                <a href="{{ url_for('auth.register') }}" class="btn btn-primary-custom btn-lg rounded-pill px-5">Commencer</a>
-                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg rounded-pill px-5">Se connecter</a>
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container position-relative" style="z-index: 1;">
+        <div class="row align-items-center">
+            <div class="col-lg-6 animate-in">
+                <div class="hero-badge">
+                    <i class="bi bi-shield-check"></i> Projet NoSQL LSI 2025/2026
+                </div>
+                <h1 class="hero-title">
+                    Gérez vos <span class="text-gradient">sessions</span><br>en toute sécurité
+                </h1>
+                <p class="hero-subtitle">
+                    Application web moderne de gestion des sessions utilisateurs avec Flask, MongoDB et authentification sécurisée.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-rocket-takeoff me-2"></i>Commencer
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                    </a>
+                </div>
             </div>
-        {% else %}
-            <a href="{{ url_for('auth.dashboard') }}" class="btn btn-primary-custom btn-lg rounded-pill px-5">Accéder à mon Dashboard</a>
-        {% endif %}
+            <div class="col-lg-6 d-none d-lg-block animate-in delay-2">
+                <div class="mockup-card">
+                    <div class="mockup-header">
+                        <div class="mockup-dot" style="background: #ff5f57;"></div>
+                        <div class="mockup-dot" style="background: #febc2e;"></div>
+                        <div class="mockup-dot" style="background: #28c840;"></div>
+                    </div>
+                    <div class="mockup-row">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar avatar-sm">SK</div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.9rem;">Noura@fst.ac.ma</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Session active</div>
+                            </div>
+                        </div>
+                        <span class="badge badge-active" style="font-size: 0.7rem;">Online</span>
+                    </div>
+                    <div class="mockup-row">
+                        <span style="color: var(--text-secondary); font-size: 0.85rem;">Adresse IP</span>
+                        <code>192.168.1.42</code>
+                    </div>
+                    <div class="mockup-row">
+                        <span style="color: var(--text-secondary); font-size: 0.85rem;">Durée</span>
+                        <span style="color: var(--accent-orange); font-weight: 700;">12 min 34 sec</span>
+                    </div>
+                    <div class="mockup-row">
+                        <span style="color: var(--text-secondary); font-size: 0.85rem;">Dernière connexion</span>
+                        <span style="color: var(--text-secondary); font-size: 0.85rem;">Aujourd'hui, 09:42</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title mb-3">Fonctionnalités principales</h2>
+            <p class="section-subtitle">Tout ce dont vous avez besoin pour gérer les utilisateurs et leurs sessions</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card orange">
+                    <div class="feature-icon"><i class="bi bi-shield-lock"></i></div>
+                    <h4>Authentification Sécurisée</h4>
+                    <p>Inscription et connexion avec hachage bcrypt, protection des routes privées via décorateurs.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card purple">
+                    <div class="feature-icon"><i class="bi bi-clock-history"></i></div>
+                    <h4>Suivi des Sessions</h4>
+                    <p>Création automatique des sessions, calcul de durée, historique complet par utilisateur.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card green">
+                    <div class="feature-icon"><i class="bi bi-graph-up"></i></div>
+                    <h4>Administration</h4>
+                    <p>Panel admin pour visualiser tous les utilisateurs, sessions actives et statistiques globales.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tech Stack -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h3 class="section-title" style="font-size: 1.25rem;">Technologies utilisées</h3>
+        </div>
+        <div class="text-center">
+            <span class="tech-badge"><i class="bi bi-filetype-py" style="color: var(--accent-blue);"></i> Python 3.13</span>
+            <span class="tech-badge"><i class="bi bi-hdd-stack" style="color: var(--text-primary);"></i> Flask 3.0</span>
+            <span class="tech-badge"><i class="bi bi-database-fill" style="color: var(--accent-green);"></i> MongoDB Atlas</span>
+            <span class="tech-badge"><i class="bi bi-shield-shaded" style="color: var(--accent-orange);"></i> bcrypt</span>
+            <span class="tech-badge"><i class="bi bi-bootstrap" style="color: var(--accent-purple);"></i> Bootstrap 5</span>
+            <span class="tech-badge"><i class="bi bi-file-code" style="color: var(--accent-blue);"></i> Jinja2</span>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="cta-section">
+            <h2 class="fw-bold mb-3 position-relative" style="font-size: 2.5rem; letter-spacing: -0.02em;">Prêt à commencer ?</h2>
+            <p class="mb-4 position-relative" style="color: var(--text-secondary); max-width: 400px; margin-left: auto; margin-right: auto;">Créez votre compte maintenant et explorez toutes les fonctionnalités de l'application.</p>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-5 fw-bold position-relative" style="font-size: 1rem;">
+                <i class="bi bi-person-plus me-2"></i>Créer un compte
+            </a>
+        </div>
+    </div>
+</section>
 {% endblock %}
