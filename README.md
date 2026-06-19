@@ -1,6 +1,6 @@
 <div align="center">
 
-# User Session Management Application
+ # User Session Management Application
 
 **NoSQL Module — Final Project**
 
