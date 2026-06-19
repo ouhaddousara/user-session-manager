@@ -51,6 +51,10 @@ def register():
             "email": email,
             "mot_de_passe_hache": hashed_pw.decode('utf-8'),
             "date_inscription": datetime.now(),
+            # Contrôle d'accès : tout nouvel utilisateur reçoit le rôle "user" par défaut.
+            # Pour promouvoir un compte au rôle "admin" (et débloquer /admin),
+            # utilisez le script promote_admin.py à la racine du projet,
+            # ou modifiez directement le champ 'role' dans MongoDB Atlas.
             "role": "user"
         }
         
@@ -74,6 +78,9 @@ def login():
         if user and bcrypt.checkpw(password.encode('utf-8'), user["mot_de_passe_hache"].encode('utf-8')):
             session["user_id"] = str(user["_id"])
             session["nom"] = user.get("nom", "")
+            # Le rôle est toujours relu depuis MongoDB à chaque connexion (jamais mis en cache).
+            # Ainsi, toute promotion via promote_admin.py est prise en compte dès la prochaine
+            # authentification de l'utilisateur, sans redémarrage du serveur.
             session["role"] = user.get("role", "user")
             
             # P3 integration
