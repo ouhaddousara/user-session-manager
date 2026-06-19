@@ -80,6 +80,14 @@ body {
 
 .table-custom {
     color: var(--text-primary);
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-primary);
+    background-color: transparent;
+}
+
+.table-custom thead {
+    --bs-table-bg: rgba(255, 255, 255, 0.03);
+    background-color: rgba(255, 255, 255, 0.03);
 }
 
 .table-custom th {
