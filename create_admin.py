@@ -1,11 +1,3 @@
-"""
-create_admin.py — Utilitaire (à lancer une seule fois, pas une route Flask)
-============================================================================
-Usage : python create_admin.py votre_email@test.com
-
-Promeut un utilisateur existant (déjà inscrit via /register) au rôle "admin".
-"""
-
 import sys
 from config import get_db
 

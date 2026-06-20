@@ -4,7 +4,6 @@ from datetime import datetime
 from routes.admin import _formater_duree
 from bson import ObjectId
 
-
 @patch("routes.admin.get_db")
 def test_admin_dashboard_integration(
     mock_get_db,

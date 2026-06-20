@@ -3,7 +3,6 @@ import mongomock
 from unittest.mock import patch
 from bson import ObjectId
 
-
 @pytest.fixture
 def fake_db():
 

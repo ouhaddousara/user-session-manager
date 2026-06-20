@@ -3,7 +3,6 @@ from unittest.mock import patch
 from bson import ObjectId
 from routes.sessions import creer_session
 
-
 @patch("routes.sessions.get_db")
 def test_creer_session_integration(
     mock_get_db

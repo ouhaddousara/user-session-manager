@@ -1,8 +1,3 @@
-"""
-app.py — Point d'entrée principal Flask
-Personne 1 : ne pas modifier sauf pour activer les blueprints
-"""
-
 from flask import Flask, render_template
 from config import SECRET_KEY, init_db
 from datetime import datetime
